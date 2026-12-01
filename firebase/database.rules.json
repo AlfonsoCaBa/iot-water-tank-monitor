@@ -4,7 +4,7 @@
     ".write": false,
     "devices": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && $uid === 'BgP6IonkEQdaC9bgR7n9G1mSCwW2'",
+        ".read": "auth != null && $uid === 'BgP6IonkEQdaC9bgR7n9G1mSCwW2' && (auth.uid === $uid || auth.uid === 'jVXypKB3jTPJY3RfsginJphtMET2')",
         "latest": {
           ".write": "auth != null && auth.uid === $uid && $uid === 'BgP6IonkEQdaC9bgR7n9G1mSCwW2' && newData.exists()",
           ".validate": "newData.hasChildren(['distanceCm', 'liters', 'fillPercent', 'levelPercent', 'endpointClamped', 'measuredAt', 'receivedAt'])",

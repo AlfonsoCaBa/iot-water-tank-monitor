@@ -1,6 +1,6 @@
 # Development roadmap
 
-**Active stage: 4 — cloud storage.** Stages 0–3 are accepted based on the student's functional reports, including hotspot reconnection while measurement output continued. The cloud uploader is prepared and live storage checks are pending. Quantitative physical accuracy remains to be documented.
+**Active stage: 5 — dashboard.** Stages 0–4 are accepted based on the student's reports, including successful Firebase storage checks and a manual GitHub push. The first dashboard increment adds reader sign-in and current measurements; student configuration and live dashboard checks remain pending.
 
 | Stage | Work | Evidence needed to move forward | Status |
 | --- | --- | --- | --- |
@@ -8,8 +8,8 @@
 | 1 — Sensor and ESP32 | Review pins and voltage divider; display distances in the serial monitor. | Functional distance response compared with a ruler. Preserve numeric series and error cases when available. | Complete based on the user's report; quantitative characterization remains to be recorded. |
 | 2 — Volume | Select a container, calibrate empty/full distances, validate, filter, and convert to liters. | Functional volume check; retain numerical accuracy data when available. | Accepted based on the student's report of successful revised output; quantitative error data not supplied. |
 | 3 — Connection | Connect to Wi-Fi and recover from disconnections. | Test with network loss and recovery. | Accepted: the student reported connection and recovery without interrupting measurements. |
-| 4 — Cloud | Select storage, authorize uploads, and preserve history. | Actual records and handling of communication errors. | Firebase Realtime Database selected; uploader and rules prepared. Configure the project and device account, compile/upload, and check live records using the [cloud guide](cloud.md). |
-| 5 — Dashboard | Display indicators, history, latest measurement, and alerts. | Interface using actual data, including handling of stale or missing data. | Pending. |
+| 4 — Cloud | Select storage, authorize uploads, and preserve history. | Actual records and handling of communication errors. | Accepted: the student reported the Firebase checks passed and pushed the changes. Detailed outage/error characterization remains for Stage 6. |
+| 5 — Dashboard | Display indicators, history, latest measurement, and alerts. | Interface using actual data, including handling of stale or missing data. | First increment prepared: reader sign-in, latest values, timestamps, and stale/missing-data states. See the [dashboard guide](../dashboard/README.md). Charts and low-water alerts follow later. |
 | 6 — Testing | Test the complete system, fix issues, and prepare the presentation. | Reproducible procedure and results with known limitations. | Pending. |
 
 ## Stage 2 calculation topics

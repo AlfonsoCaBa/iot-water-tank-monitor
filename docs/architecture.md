@@ -1,35 +1,35 @@
-# Planned architecture
+# System architecture
 
-**Status:** initial design; software components have not been implemented yet.
+**Status:** Stages 0–4 accepted from student reports. Stage 5's first increment is implemented locally; browser configuration and live checks remain pending.
 
 ```mermaid
 flowchart LR
-    A["Water surface"] --> B["HC-SR04: echo time"]
-    B --> C["ESP32: validate, filter, and calculate"]
-    C --> D["Wi-Fi + HTTPS"]
-    D --> E["Cloud: store measurements"]
-    E --> F["HTML, CSS, and JavaScript dashboard"]
+    A["Water surface"] --> B["HC-SR04"]
+    B --> C["ESP32: validation, median, calibration"]
+    C --> D["Wi-Fi + verified HTTPS"]
+    D --> E["Firebase: latest + history"]
+    E --> F["HTML / CSS / JavaScript dashboard"]
+    G["Firebase Authentication + access rules"] --> E
+    G --> F
 ```
 
-The ECHO pulse will reach the ESP32 through the [voltage divider](wiring.md).
+The ECHO signal reaches GPIO19 through the [voltage divider](wiring.md); GPIO18 triggers the sensor. The ESP32 measures about every 500 ms and uses the current nine-point calibration to estimate volume within a 2 L usable maximum.
 
-## What we will learn in each part
+## Storage and access
 
-- **Measurement:** the sensor measures the sound's round-trip time, which is converted into distance.
-- **Processing:** the ESP32 distinguishes valid readings from failures, reduces fluctuations, and applies the container calibration.
-- **Connection:** Wi-Fi provides network access; HTTPS enables encrypted data exchange with the service.
-- **Storage:** the cloud retains the history even when the dashboard is not open on the computer.
-- **Visualization:** the browser retrieves the history and presents the data to the user.
+A FreeRTOS task selects the newest valid measurement and uploads at least 20 seconds after its previous completed attempt. The device signs in with a dedicated Firebase Email/Password account. An authenticated multi-path PATCH updates `devices/<device UID>/latest` and appends `history/<measurement epoch ms>` together.
 
-Measuring and uploading are tasks with different frequencies. We will select their intervals after checking sensor stability and platform limits; continuous measurement does not require uploading every reading.
+The dashboard signs in with a separate reader account. Rules authorize that reader for the configured device's data without a write grant. Its first increment uses the official Firebase Web SDK's `onValue()` listener on `latest`. Historical charts follow in a later increment.
 
-## Design rules
+Public Web app configuration identifies the Firebase project. Account passwords and device credentials stay outside browser source code. See the [cloud guide](cloud.md) and [dashboard guide](../dashboard/README.md).
 
-- A reading with no echo does not mean the container is empty.
-- Clamping a percentage to 0–100% does not make an impossible reading valid.
-- Height percentage uses the empty and full reference distances; volume also requires known geometry or calibration with known volumes.
-- Measurement time and reception time will be distinguished if both are used.
-- The dashboard must indicate when the latest measurement is stale.
-- Credentials that allow writes will remain outside the repository and the code delivered to the browser.
+## Data meaning
 
-The cloud platform and measurement record fields will be finalized in Stage 4. No database has been created and no service has been deployed yet.
+- Missing echoes and invalid readings do not become zero liters.
+- Height percentage and calibrated volume percentage are separate quantities.
+- `measuredAt` is device measurement time; `receivedAt` is Firebase reception time, both UTC epoch milliseconds.
+- The dashboard formats timestamps in the computer's time zone and identifies readings older than 60 seconds.
+- Browser Firebase connection status describes the browser; recent measurement arrival is separate evidence about the device.
+- Offline samples are overwritten, so the firmware does not retain a complete offline history.
+
+Hardware, network, and Firebase operation were reported by the student. Computer-side tests verify calculations and presentation helpers; they do not establish quantitative physical accuracy or independently verify live account access.

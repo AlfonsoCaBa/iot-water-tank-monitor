@@ -1,6 +1,6 @@
 # Tests and evidence
 
-**Status:** Stages 0–2 are accepted based on student reports. The latest nine-point calibration passed computer-side calculation tests and the student reported successful updated volume output; see the [acceptance record](results/2026-11-24-volume-validation.md). Numerical post-update physical errors were not supplied. The earlier inclined-setup references remain historical; the [active calibration](../docs/calibration.md) is the current source of reference values.
+**Status:** Stages 0–4 are accepted based on student reports, including successful Firebase checks. The nine-point calibration passed computer-side calculation tests; see the [volume acceptance record](results/2026-11-24-volume-validation.md). Numerical physical error bounds were not supplied. The [active calibration](../docs/calibration.md) is the source of reference values. Stage 5 browser configuration and live dashboard checks remain pending.
 
 ## Computer-side processing tests
 
@@ -21,6 +21,10 @@ If compilation fails, stop before running the executable so an older build is no
 ## Computer-side cloud protocol tests
 
 `cloud_protocol_test.cpp` exercises the actual Firebase response, URL, freshness, and upload-spacing helpers, including counter rollover. Compile it with the same options as above, replacing the source and executable names with `cloud_protocol_test`. These tests do not run Firebase rules or establish a successful ESP32 compilation or live write. Stage 3 connection/recovery was accepted from the student's report; Stage 4 live checks remain pending.
+
+## Dashboard reading tests
+
+Run `node --test tests/dashboard_readings_test.mjs` from the repository root. These tests exercise the same validity and freshness functions used by the dashboard: a real zero-volume reading, missing/malformed fields, the 60-second stale boundary, future clock errors, and invalid date ranges. Four test groups passed locally. Synthetic records do not prove browser authentication, Firebase permissions, or hardware behavior.
 
 ## Physical checks by stage
 

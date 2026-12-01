@@ -2,7 +2,7 @@
 
 University IoT project that estimates the water available in a small container representing a water storage tank, stores measurements in the cloud, and displays them on a web dashboard.
 
-**Status: Stages 0–3 accepted; Stage 4 — Firebase setup and live storage verification pending.** The student reported hotspot connection and recovery while measurements continued. The firmware includes a Firebase Realtime Database HTTPS uploader with authentication, latest readings, and history. The nine-point calibration and **2000 ml usable maximum** are retained. Follow the [cloud guide](docs/cloud.md) to configure the project, device account, rules, and local credentials. Arduino compilation, live cloud results, and the dashboard remain pending.
+**Status: Stages 0–4 accepted based on student reports; Stage 5 — first dashboard increment prepared.** The student confirmed successful Firebase storage checks and pushed the firmware. The dashboard adds reader sign-in and live current measurements; browser configuration and live checks remain pending. The nine-point calibration and **2000 ml usable maximum** are retained. Follow the [dashboard guide](dashboard/README.md). Charts and low-water alerts will follow.
 
 ## How it will work
 
@@ -22,6 +22,7 @@ Height percentage and volume percentage only match when the container has a cons
 
 - **Firmware:** C++ with Arduino IDE 2 and Espressif's ESP32 core.
 - **Dashboard:** HTML, CSS, and JavaScript, edited in VS Code.
+- **Browser integration:** official Firebase modules loaded from the CDN, with a separate reader account and database rules.
 - **Version control:** Git and GitHub; the student creates commits.
 - **Cloud platform:** Firebase Realtime Database, selected by the student, with Firebase Authentication and HTTPS REST. It stores a JSON tree rather than SQL tables. See the [technical decisions](docs/decisions.md).
 
@@ -46,7 +47,12 @@ iot-water-tank-monitor/
 ├── firebase/
 │   └── database.rules.json
 ├── dashboard/
-│   └── README.md
+│   ├── README.md
+│   ├── index.html
+│   ├── styles.css
+│   ├── firebase-config.js
+│   ├── app.js
+│   └── readings.mjs
 ├── docs/
 │   ├── setup.md
 │   ├── hardware.md
@@ -63,6 +69,7 @@ iot-water-tank-monitor/
     ├── README.md
     ├── tank_processing_test.cpp
     ├── cloud_protocol_test.cpp
+    ├── dashboard_readings_test.mjs
     └── results/
 ```
 
