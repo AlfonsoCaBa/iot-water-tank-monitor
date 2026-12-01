@@ -24,7 +24,7 @@ If compilation fails, stop before running the executable so an older build is no
 
 ## Dashboard reading tests
 
-Run `node --test tests/dashboard_readings_test.mjs` from the repository root. These tests exercise the same validity and freshness functions used by the dashboard: a real zero-volume reading, missing/malformed fields, the 60-second stale boundary, future clock errors, and invalid date ranges. Four test groups passed locally. Synthetic records do not prove browser authentication, Firebase permissions, or hardware behavior.
+Run `node --test tests/dashboard_readings_test.mjs tests/dashboard_monitoring_test.mjs` from the repository root. Ten test groups passed locally, exercising the actual validation, freshness, low-water conditions, threshold boundaries, time-window sorting/filtering, and chart-gap helpers. A temporary synthetic visual fixture was used to inspect Home, History, and Alerts & settings and then removed. These checks do not prove live Firebase authorization, physical measurements, or real browser preference persistence.
 
 ## Physical checks by stage
 

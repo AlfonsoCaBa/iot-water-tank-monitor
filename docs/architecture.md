@@ -1,6 +1,6 @@
 # System architecture
 
-**Status:** Stages 0–4 accepted from student reports. Stage 5's first increment is implemented locally; browser configuration and live checks remain pending.
+**Status:** Stages 0–4 accepted from student reports. Stage 5 includes current readings, bounded history queries, an SVG chart, current alerts, and browser-local settings. Live checks of the new features remain pending.
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,7 @@ The ECHO signal reaches GPIO19 through the [voltage divider](wiring.md); GPIO18 
 
 A FreeRTOS task selects the newest valid measurement and uploads at least 20 seconds after its previous completed attempt. The device signs in with a dedicated Firebase Email/Password account. An authenticated multi-path PATCH updates `devices/<device UID>/latest` and appends `history/<measurement epoch ms>` together.
 
-The dashboard signs in with a separate reader account. Rules authorize that reader for the configured device's data without a write grant. Its first increment uses the official Firebase Web SDK's `onValue()` listener on `latest`. Historical charts follow in a later increment.
+The dashboard signs in with a separate reader account. Rules authorize that reader for the configured device's data without a write grant. The official Firebase Web SDK listens to `latest`. Opening History attaches a time-filtered query limited to the newest 1,000 records; leaving the view removes it. An SVG chart preserves gaps between missing uploads. The low-water threshold is stored per reader/device in browser localStorage, with no database write grant.
 
 Public Web app configuration identifies the Firebase project. Account passwords and device credentials stay outside browser source code. See the [cloud guide](cloud.md) and [dashboard guide](../dashboard/README.md).
 

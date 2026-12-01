@@ -2,7 +2,7 @@
 
 University IoT project that estimates the water available in a small container representing a water storage tank, stores measurements in the cloud, and displays them on a web dashboard.
 
-**Status: Stages 0–4 accepted based on student reports; Stage 5 — first dashboard increment prepared.** The student confirmed successful Firebase storage checks and pushed the firmware. The dashboard adds reader sign-in and live current measurements; browser configuration and live checks remain pending. The nine-point calibration and **2000 ml usable maximum** are retained. Follow the [dashboard guide](dashboard/README.md). Charts and low-water alerts will follow.
+**Status: Stages 0–4 accepted based on student reports; Stage 5 — full dashboard implemented, live feature checks pending.** The dashboard now includes Home, History, and Alerts & settings, using the existing Firebase reader account. It adds an SVG history chart and a browser-local low-water threshold. Ten helper tests and a synthetic visual review passed. The nine-point calibration and **2000 ml usable maximum** are retained. Follow the [dashboard guide](dashboard/README.md).
 
 ## How it will work
 
@@ -52,7 +52,9 @@ iot-water-tank-monitor/
 │   ├── styles.css
 │   ├── firebase-config.js
 │   ├── app.js
-│   └── readings.mjs
+│   ├── readings.mjs
+│   ├── monitoring.mjs
+│   └── chart.mjs
 ├── docs/
 │   ├── setup.md
 │   ├── hardware.md
@@ -70,6 +72,7 @@ iot-water-tank-monitor/
     ├── tank_processing_test.cpp
     ├── cloud_protocol_test.cpp
     ├── dashboard_readings_test.mjs
+    ├── dashboard_monitoring_test.mjs
     └── results/
 ```
 

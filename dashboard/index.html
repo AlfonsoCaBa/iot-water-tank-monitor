@@ -3,81 +3,164 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#126b73">
-    <title>Water Tank Monitor</title>
+    <meta name="theme-color" content="#0b3d4e">
+    <title>Smart Water Tank</title>
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <div class="page">
-      <header class="page-header">
-        <div class="brand">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#home" aria-label="Smart Water Tank home">
           <svg class="brand-icon" viewBox="0 0 40 48" aria-hidden="true">
-            <path d="M20 3C16 10 4 22 4 31a16 16 0 0 0 32 0C36 22 24 10 20 3Z" fill="currentColor"/>
-            <path d="M11 32a9 9 0 0 0 9 9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <path d="M20 3C16 10 4 22 4 31a16 16 0 0 0 32 0C36 22 24 10 20 3Z" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M12 31a8 8 0 0 0 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
           </svg>
-          <div>
-            <p class="eyebrow">IoT laboratory</p>
-            <h1>Smart Water tank</h1>
-          </div>
+          <span>Smart Water <strong>Tank</strong></span>
+        </a>
+        <div class="header-actions">
+          <span class="header-label">2 L prototype</span>
+          <button id="sign-out" class="button header-button" type="button" hidden>Sign out</button>
         </div>
-        <button id="sign-out" class="button secondary" type="button" hidden>Sign out</button>
-      </header>
+      </div>
+    </header>
 
-      <main>
-        <p id="setup-message" class="notice" role="status" hidden></p>
-        <section id="login-panel" class="login-panel panel" aria-labelledby="login-title">
-          <p class="eyebrow">Your tank, at a glance</p>
-          <h2 id="login-title">Sign in to view readings</h2>
-          <p class="muted">Use your dashboard account to follow the 2 L prototype.</p>
-          <form id="login-form">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="username" required>
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
-            <button id="sign-in" class="button" type="submit" disabled>Loading…</button>
-            <p id="login-message" class="form-message" role="status"></p>
-          </form>
-        </section>
+    <main class="page">
+      <p id="setup-message" class="notice" role="status" hidden></p>
+      <section id="login-panel" class="login-panel panel" aria-labelledby="login-title">
+        <p class="eyebrow">Your water, at a glance</p>
+        <h1 id="login-title">A clearer view of your tank.</h1>
+        <p class="muted">Sign in with your dashboard account to see measurements from your water tank.</p>
+        <form id="login-form">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button id="sign-in" class="button" type="submit" disabled>Loading…</button>
+          <p id="login-message" class="form-message" role="status"></p>
+        </form>
+      </section>
 
-        <section id="dashboard" aria-labelledby="overview-title" hidden>
+      <div id="dashboard" hidden>
+        <p id="reading-status" class="notice" role="status">Waiting for a reading…</p>
+
+        <section id="view-home" class="view" aria-labelledby="home-title">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">Current measurement</p>
-              <h2 id="overview-title">Tank overview</h2>
+              <h1 id="home-title">Your water, at a glance.</h1>
             </div>
             <span id="connection-status" class="badge">Connecting to Firebase</span>
           </div>
-          <p id="reading-status" class="notice" role="status">Waiting for a reading…</p>
-          <div class="metrics">
-            <article class="panel metric">
-              <h3>Available water</h3>
-              <p class="metric-value"><span id="liters">—</span> <span class="unit">L</span></p>
-              <p class="muted">Usable capacity: 2.000 L</p>
+
+          <div class="overview-grid">
+            <article class="panel water-panel">
+              <div class="panel-heading">
+                <h2>Available water</h2>
+                <span id="water-status" class="badge">Waiting</span>
+              </div>
+              <div class="water-overview">
+                <div id="tank-visual" class="tank-visual" role="img" aria-label="Waiting for a validated water height measurement">
+                  <div class="tank-water" id="tank-water" hidden></div>
+                  <div class="tank-marks" aria-hidden="true"><i></i><i></i><i></i></div>
+                </div>
+                <div class="water-values">
+                  <p class="fill-value"><span id="fill-percent">—</span><span class="unit">%</span></p>
+                  <p class="muted">of usable volume</p>
+                  <p class="liters-value"><span id="liters">—</span> <span>L available</span></p>
+                  <progress id="fill-progress" max="100" value="0" aria-label="Volume fill percentage" hidden></progress>
+                </div>
+              </div>
+              <p class="fine-print">The tank drawing shows water height; the percentage represents volume.</p>
             </article>
-            <article class="panel metric">
-              <h3>Volume fill</h3>
-              <p class="metric-value"><span id="fill-percent">—</span><span class="unit">%</span></p>
-              <progress id="fill-progress" max="100" value="0" aria-label="Volume fill percentage" hidden></progress>
-              <p class="muted">Based on the calibrated volume</p>
+
+            <section class="panel details" aria-labelledby="details-title">
+              <div class="panel-heading"><h2 id="details-title">Measurement details</h2></div>
+              <dl>
+                <div><dt>Measured at</dt><dd id="measured-at">—</dd></div>
+                <div><dt>Received by Firebase</dt><dd id="received-at">—</dd></div>
+                <div><dt>Filtered distance</dt><dd id="distance">—</dd></div>
+                <div><dt>Height level</dt><dd id="height-percent">—</dd></div>
+              </dl>
+              <p id="reading-quality" class="fine-print">Waiting for data</p>
+            </section>
+          </div>
+
+          <div class="summary-grid">
+            <article class="panel summary-card">
+              <h2 class="eyebrow">Cloud connection</h2>
+              <p id="cloud-summary" class="summary-value">Connecting</p>
+              <p class="muted">This browser's Firebase connection</p>
+            </article>
+            <article class="panel summary-card">
+              <h2 class="eyebrow">Last measurement</h2>
+              <p id="reading-age" class="summary-value">—</p>
+              <p class="muted">Marked outdated after 60 seconds</p>
+            </article>
+            <article class="panel summary-card">
+              <h2 class="eyebrow">Usable capacity</h2>
+              <p class="summary-value">2.000 L</p>
+              <p class="muted">Fixed by the current calibration</p>
             </article>
           </div>
-          <section class="panel details" aria-labelledby="details-title">
-            <div class="details-header">
-              <h3 id="details-title">Measurement details</h3>
-              <span id="reading-quality" class="muted">Waiting for data</span>
+
+        </section>
+
+        <section id="view-history" class="view" aria-labelledby="history-title" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow">Stored measurements</p><h1 id="history-title">Water history</h1><p class="muted">A record of how your available water changes.</p></div>
+            <div class="range-control">
+              <label for="history-range">Time range</label>
+              <div class="select-wrap"><select id="history-range"><option value="1">Last hour</option><option value="6">Last 6 hours</option><option value="24">Last 24 hours</option></select></div>
             </div>
-            <dl>
-              <div><dt>Measured at</dt><dd id="measured-at">—</dd></div>
-              <div><dt>Received by Firebase</dt><dd id="received-at">—</dd></div>
-              <div><dt>Filtered distance</dt><dd id="distance">—</dd></div>
-              <div><dt>Height level</dt><dd id="height-percent">—</dd></div>
-            </dl>
+          </div>
+          <p id="history-message" class="notice" role="status">Open this view to load the history.</p>
+          <section class="panel chart-panel" aria-labelledby="chart-title">
+            <div class="panel-heading"><h2 id="chart-title">Available water over time</h2><span class="chart-legend"><i aria-hidden="true"></i>Volume in liters</span></div>
+            <div id="history-chart" class="history-chart"><p class="chart-placeholder">Waiting for stored measurements.</p></div>
+            <p class="fine-print">Times are local. Gaps longer than 60 seconds are shown as breaks in the line.</p>
+          </section>
+          <div class="summary-grid">
+            <article class="panel summary-card"><h2 class="eyebrow">Samples shown</h2><p id="history-count" class="summary-value">—</p><p class="muted">Up to the latest 1,000 records</p></article>
+            <article class="panel summary-card"><h2 class="eyebrow">Lowest observed</h2><p id="history-min" class="summary-value">—</p><p class="muted">Within the displayed samples</p></article>
+            <article class="panel summary-card"><h2 class="eyebrow">Highest observed</h2><p id="history-max" class="summary-value">—</p><p class="muted">Within the displayed samples</p></article>
+          </div>
+          <section class="panel table-panel" aria-labelledby="table-title">
+            <div class="panel-heading"><h2 id="table-title">Recent records</h2><span class="muted">Latest 10 in this range</span></div>
+            <div class="table-scroll"><table><caption class="sr-only">Latest stored water measurements in the selected time range</caption><thead><tr><th scope="col">Measured at</th><th scope="col">Volume</th><th scope="col">Volume fill</th><th scope="col">Reading</th></tr></thead><tbody id="history-rows"><tr><td colspan="4">No records loaded.</td></tr></tbody></table></div>
           </section>
         </section>
-      </main>
-      <footer>ESP32 · HC-SR04 · Firebase Realtime Database</footer>
-    </div>
-    <noscript><p>This dashboard requires JavaScript to sign in and display measurements.</p></noscript>
+
+        <section id="view-alerts" class="view" aria-labelledby="alerts-title" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow">Stay informed</p><h1 id="alerts-title">Alerts &amp; settings</h1><p class="muted">Current conditions and your viewing preferences.</p></div>
+          </div>
+          <section class="panel alerts-panel" aria-labelledby="active-alerts-title">
+            <div class="panel-heading"><h2 id="active-alerts-title">Current alerts</h2><span id="alert-summary" class="badge">Waiting</span></div>
+            <ul id="alerts-list" class="alerts-list" aria-live="polite"></ul>
+            <p class="fine-print">Alerts are evaluated while this page is open. Low-water alerts require a recent reading and a Firebase connection.</p>
+          </section>
+          <section class="panel settings-panel" aria-labelledby="settings-title">
+            <div class="panel-heading"><h2 id="settings-title">Low-water threshold</h2><span class="muted">Saved in this browser</span></div>
+            <p class="muted">Show a warning when the volume reaches or falls below this percentage.</p>
+            <form id="settings-form" class="settings-form">
+              <div><label for="low-threshold">Low level (%)</label><input id="low-threshold" name="lowThreshold" type="number" min="1" max="99" step="1" value="20" required aria-describedby="threshold-description"><p id="threshold-description" class="muted">Equivalent to <output id="threshold-liters">0.400 L</output> of the 2 L usable capacity.</p></div>
+              <button class="button" type="submit">Save threshold</button>
+            </form>
+            <p id="settings-message" class="form-message" role="status"></p>
+            <p class="fine-print">This preference belongs to this reader, device, and browser. It changes the displayed alerts.</p>
+          </section>
+        </section>
+      </div>
+      <footer>IoT project · ESP32 · HC-SR04 · Firebase</footer>
+    </main>
+
+    <nav id="main-nav" class="bottom-nav" aria-label="Main navigation" hidden>
+      <div class="nav-inner">
+        <a href="#home" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3Z"/></svg><span>Home</span></a>
+        <a href="#history" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h17M8 14l4-5 4 3 5-7"/></svg><span>History</span></a>
+        <a href="#alerts" data-view="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4ZM10 21h4"/></svg><span>Alerts &amp; settings <span id="nav-alert-count" class="nav-count" hidden></span></span></a>
+      </div>
+    </nav>
+    <noscript><p class="notice">Enable JavaScript to sign in and display measurements.</p></noscript>
   </body>
 </html>

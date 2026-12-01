@@ -1,79 +1,69 @@
-# Web dashboard — Stage 5, first increment
+# Web dashboard — Stage 5
 
-**Status:** the student reported successful Firebase uploads and completed Stage 4. This increment adds reader sign-in and the latest measurement. Live dashboard authentication and data checks remain for the student. History charts, low-water alerts, and hosting are later increments.
+**Status:** Home, History, and Alerts & settings are implemented. Ten computer-side tests passed, and the views were inspected in a temporary local visual fixture with explicitly synthetic records. The new Firebase-backed features still require the student's live checks. Firmware and database rules are unchanged in this increment.
 
-## Configure the reader account
+## Run the app
 
-1. In **Firebase Console > Authentication > Users > Add user**, create a second Email/Password account for the dashboard. Use a different account from the ESP32.
-2. Copy its **UID**. In [database.rules.json](../firebase/database.rules.json), replace `REPLACE_WITH_VIEWER_UID` with it, then paste the complete file into **Realtime Database > Rules > Publish**.
-3. Device write permissions are retained. The new account can read only the configured device subtree; it has no write grant. Other accounts and unsigned visitors cannot read it.
-
-The browser signs in with the reader email/password entered in the form. No password belongs in these source files. The dashboard rejects the ESP32 account to keep daily viewing separate from device access.
-
-## Configure the Web app
-
-In **Project settings > General > Your apps**, register a Web app with `</>` if needed. Copy its configuration into [firebase-config.js](firebase-config.js), keeping the exported variable:
-
-```javascript
-export const firebaseConfig = {
-  apiKey: "YOUR_WEB_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "YOUR_REALTIME_DATABASE_ROOT_HTTPS_URL",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_WEB_APP_ID",
-};
-```
-
-Use the same Firebase project as the ESP32. If the Web configuration omits `databaseURL`, copy the URL from Realtime Database's Data tab. `deviceUid` is already set from the existing rules; it identifies whose tank the page reads, not the reader's account.
-
-This browser configuration is public and can be committed. Firebase rules protect database access. User passwords and service-account keys must not be added. [Firebase configuration documentation](https://firebase.google.com/docs/projects/learn-more#config-files-objects).
-
-## Run locally
-
-From the repository root in PowerShell:
+From the repository root:
 
 ```powershell
 python -m http.server 8000 --bind 127.0.0.1 --directory dashboard
 ```
 
-Keep the terminal running, then open [http://localhost:8000](http://localhost:8000). Use **Ctrl+C** to stop the server. If Windows cannot find Python, try `py` in place of `python`. Use HTTP rather than opening `index.html` directly, because the page imports JavaScript modules.
+Open [http://localhost:8000](http://localhost:8000) and sign in with the existing **reader account**. Stop the server with **Ctrl+C**. If Windows cannot find Python, try `py` instead of `python`. JavaScript modules need an HTTP server rather than opening the HTML directly.
 
-Sign in using the **reader account**. If an `auth/unauthorized-domain` error appears, check **Authentication > Settings > Authorized domains** and add `localhost` for development.
+The existing `firebase-config.js` and reader UID in the published database rules are retained. For a fresh setup, register a Firebase Web app, fill its five project configuration fields, and grant a separate reader UID access to the configured device. Enter the reader's password in the login form. Public Web configuration may be tracked; passwords and service-account private keys must stay out of source files.
 
-## How the files work
+## Views
+
+Home uses a compact layout and a 44 px navigation bar with labels beside the icons. The redundant promotional panel was removed. A synthetic browser layout check at 1280 × 640 showed the full Home content and navigation without vertical page overflow. Layout changes use HTML/CSS; the measurement and Firebase logic is retained.
+
+- **Home:** calibrated liters, volume percentage, a water-height illustration, measurement/reception times, distance, and connection/freshness states. The illustration uses `levelPercent`; its neighboring percentage uses `fillPercent`.
+- **History:** 1, 6, or 24 hours of valid measurements, a line chart, observed minimum/maximum, and the latest ten records in that range. The query is limited to the newest **1,000** records, so a busy or long period may be incomplete. A chart break means more than 60 seconds between samples; isolated points remain visible.
+- **Alerts & settings:** current low-water, stale-data, access, invalid-data, clock, and browser-connection conditions. The default low-water threshold is **20%**, equivalent to **0.400 L**. Whole percentages from 1 to 99 are accepted.
+
+Low-water warnings require both a recent valid measurement and a connected browser. Stale values remain labeled as old data. Missing or invalid data are not converted into zero liters.
+
+Threshold preferences are stored in `localStorage`, scoped to the reader UID and device UID. They apply to this browser and do not modify firmware, calibration, or database rules. If storage is blocked, the preference applies only to the current session. Alerts are evaluated while the dashboard is open; there are no push, email, or SMS notifications.
+
+## How the software is divided
 
 | File | Responsibility |
 | --- | --- |
-| `index.html` | Login form, current indicators, and measurement details. |
-| `styles.css` | Responsive layout, colors, and status styles. |
-| `firebase-config.js` | Public project configuration and device UID. |
-| `app.js` | Load Firebase modules, manage the session, listen for data, and update the page. |
-| `readings.mjs` | Validate numeric fields and classify measurement freshness. |
+| `index.html` | The login form, three views, accessible navigation, and indicators. |
+| `styles.css` | Responsive layout inspired by the supplied reference, tank illustration, and state colors. |
+| `firebase-config.js` | Existing public Firebase Web configuration and ESP32 UID. |
+| `app.js` | Session, realtime listeners, navigation, settings, and DOM updates. |
+| `readings.mjs` | Record validation and the 60-second freshness rule. |
+| `monitoring.mjs` | Threshold validation, history selection/gaps, and active alert conditions. |
+| `chart.mjs` | An SVG chart with readable axes, gaps, isolated points, and an accessible description. |
 
-The official Firebase SDK is imported from its CDN at pinned version **13.4.0**. Only App, Authentication, and Realtime Database modules are loaded; there is no npm install or frontend build step. An internet connection is required to load the SDK and contact Firebase. [CDN setup](https://firebase.google.com/docs/web/alt-setup).
+The official Firebase SDK remains pinned at **13.4.0**, loaded from the CDN. No additional library, npm install, or build step was added.
 
-`signInWithEmailAndPassword()` establishes the session, and `onAuthStateChanged()` attaches or removes listeners. Firebase manages token renewal. The session uses browser-session persistence. `onValue()` listens at `devices/<deviceUid>/latest`; it receives the initial snapshot and subsequent changes without polling or downloading the complete history. [Authentication](https://firebase.google.com/docs/auth/web/password-auth), [realtime reads](https://firebase.google.com/docs/database/web/read-and-write).
+The current reading uses `onValue()` on `devices/<deviceUid>/latest`. Opening History attaches a query on `history` with `orderByChild("measuredAt")`, `startAt()`, and `limitToLast(1000)`. Changing range replaces it; leaving History or signing out removes it. Local filtering keeps the displayed time window moving. The existing `measuredAt` index supports that query. [Firebase list queries](https://firebase.google.com/docs/database/web/lists-of-data).
 
-## Reading states
+`.info/connected` describes the browser's Firebase connection. `.info/serverTimeOffset` estimates Firebase time for age/window checks. Dates use the computer's time zone. The sensor's connection is inferred from measurement arrival, not from the browser connection badge. [Firebase connection information](https://firebase.google.com/docs/database/web/offline-capabilities).
 
-- Valid readings show liters, volume percentage, filtered distance, height percentage, and measurement/reception times in the computer's time zone.
-- Missing, malformed, and denied data display a message and dashes rather than a fabricated empty tank.
-- Readings older than **60 seconds** are labeled outdated. Age is checked every second, using both measurement and reception timestamps.
-- `.info/serverTimeOffset` estimates Firebase time for age checks. `.info/connected` describes this browser's connection to Firebase, not the ESP32's Wi-Fi connection.
-- If the browser loses Firebase access, retained values are explicitly labeled as the last received measurement. Signing out clears the page and removes listeners.
-
-## Manual checks
+## Quick checks with actual data
 
 ```text
-[ ] Reader sign-in displays the latest liters and volume percentage.
-[ ] A new ESP32 upload updates the page without a reload.
-[ ] With the ESP32 off and browser online, the reading becomes outdated after 60 seconds.
-[ ] Sign-out clears the readings and returns to the login form.
-[ ] In the Firebase Rules Playground, the reader UID is denied a write to latest.
+[ ] Home shows the same liters and volume percentage as Firebase.
+[ ] History displays stored records and reacts to the 1/6/24-hour selector.
+[ ] A fresh volume at or below the configured threshold creates a low-water alert.
+[ ] Saving a different threshold updates the alert and survives a reload in this browser.
+[ ] With the ESP32 off and browser online, an outdated-data warning appears after 60 seconds.
+[ ] Signing out clears the readings and hides the views.
 ```
 
-The Node tests use synthetic records to check validity and freshness; they are not physical measurements or server rule tests:
+To check an alert without changing the water, temporarily set the threshold above the current fresh fill percentage; restore the desired threshold afterward. History may be empty if the last upload is outside the selected time range.
+
+## Computer-side checks
 
 ```powershell
-node --test tests/dashboard_readings_test.mjs
+node --check dashboard/app.js
+node --test tests/dashboard_readings_test.mjs tests/dashboard_monitoring_test.mjs
 ```
+
+Tests cover valid/missing data, real zero volume, timestamp bounds, stale/future readings, low-water boundaries, inactive low-water warnings for stale/offline data, threshold bounds, sorted time-window selection, and chart gaps. These checks and the synthetic visual fixture do not establish live Firebase access or physical accuracy.
+
+Stage 6 will record full-system results and prepare the presentation after these checks pass.

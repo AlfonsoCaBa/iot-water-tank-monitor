@@ -1,6 +1,6 @@
 # Development roadmap
 
-**Active stage: 5 — dashboard.** Stages 0–4 are accepted based on the student's reports, including successful Firebase storage checks and a manual GitHub push. The first dashboard increment adds reader sign-in and current measurements; student configuration and live dashboard checks remain pending.
+**Active stage: 5 — dashboard.** Stages 0–4 are accepted from student reports. Home, bounded history queries/chart, current alerts, and browser-local settings are now implemented. Software checks and a synthetic visual review passed; live checks with the new dashboard remain pending.
 
 | Stage | Work | Evidence needed to move forward | Status |
 | --- | --- | --- | --- |
@@ -9,7 +9,7 @@
 | 2 — Volume | Select a container, calibrate empty/full distances, validate, filter, and convert to liters. | Functional volume check; retain numerical accuracy data when available. | Accepted based on the student's report of successful revised output; quantitative error data not supplied. |
 | 3 — Connection | Connect to Wi-Fi and recover from disconnections. | Test with network loss and recovery. | Accepted: the student reported connection and recovery without interrupting measurements. |
 | 4 — Cloud | Select storage, authorize uploads, and preserve history. | Actual records and handling of communication errors. | Accepted: the student reported the Firebase checks passed and pushed the changes. Detailed outage/error characterization remains for Stage 6. |
-| 5 — Dashboard | Display indicators, history, latest measurement, and alerts. | Interface using actual data, including handling of stale or missing data. | First increment prepared: reader sign-in, latest values, timestamps, and stale/missing-data states. See the [dashboard guide](../dashboard/README.md). Charts and low-water alerts follow later. |
+| 5 — Dashboard | Display indicators, history, latest measurement, and alerts. | Interface using actual data, including handling of stale or missing data. | Implemented: Home, History, and Alerts & settings. Ten helper tests and synthetic visual review passed; student live checks pending. See the [dashboard guide](../dashboard/README.md). |
 | 6 — Testing | Test the complete system, fix issues, and prepare the presentation. | Reproducible procedure and results with known limitations. | Pending. |
 
 ## Stage 2 calculation topics
