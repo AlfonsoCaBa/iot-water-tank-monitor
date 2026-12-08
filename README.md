@@ -1,99 +1,114 @@
 # IoT Water Tank Monitor
 
-University IoT project that estimates the water available in a small container representing a water storage tank, stores measurements in the cloud, and displays them on a web dashboard.
+An IoT water monitoring system built with an **ESP32**, an **HC-SR04 ultrasonic sensor**, and **Firebase**. It estimates the water available in a small tank and displays current measurements, historical trends, and low-water alerts in a web dashboard.
 
-**Status: Stages 0–4 accepted based on student reports; Stage 5 — full dashboard implemented, live feature checks pending.** The dashboard now includes Home, History, and Alerts & settings, using the existing Firebase reader account. It adds an SVG history chart and a browser-local low-water threshold. Ten helper tests and a synthetic visual review passed. The nine-point calibration and **2000 ml usable maximum** are retained. Follow the [dashboard guide](dashboard/README.md).
+The prototype uses a fixed sensor mount and a calibrated **2 L usable capacity**.
 
-## How it will work
+## Features
 
-The HC-SR04 will measure the gap between the sensor and the water surface. As the water rises, this distance decreases. The ESP32 will validate readings, calculate the water level and estimated liters, and send measurements over Wi-Fi to a storage service. The browser will retrieve the measurement history.
+- **Water monitoring:** filtered distance, estimated liters, water-height percentage, and volume-fill percentage.
+- **Container-specific calibration:** nine measured distance/volume pairs with piecewise interpolation.
+- **Reading validation:** pulse timeouts, invalid distances, median filtering, and explicit calibration-boundary indicators.
+- **Wi-Fi recovery:** automatic reconnection attempts while measurements continue.
+- **Cloud storage:** authenticated HTTPS uploads, latest readings, and timestamped history in Firebase Realtime Database.
+- **Web dashboard:** a compact overview, history charts for 1/6/24-hour windows, and recent measurement records.
+- **Alerts and preferences:** low-water thresholds, stale-data warnings, connection states, and browser-local settings.
+- **Separate access roles:** a device account for uploads and a reader account for dashboard access.
 
-| IoT stage | Responsibility |
+## Architecture
+
+```text
+Water surface → HC-SR04 → ESP32 → Wi-Fi / HTTPS → Firebase → Web dashboard
+```
+
+The sensor measures the distance to the water surface. The ESP32 validates and filters the readings, converts them to estimated volume, and periodically uploads the latest valid result. The dashboard listens for changes in Firebase and retrieves bounded history queries.
+
+Water height and water volume are calculated separately: they are not assumed to be proportional for an irregular container. The tank illustration represents height; the main fill indicator represents calibrated volume.
+
+| Component | Technology |
 | --- | --- |
-| Measurement | Measure distance with the HC-SR04. |
-| Microprocessor | Validate, filter, and calculate with the ESP32. |
-| Connection | Connect over Wi-Fi and send data using HTTPS. |
-| Storage | Store measurements with timestamps in the cloud. |
-| Visualization | Display the level, liters, history, and alerts on a web page. |
+| Firmware | C++ with Arduino IDE and Espressif's ESP32 core |
+| Connectivity | Wi-Fi, HTTPS, and NTP time synchronization |
+| Storage and identity | Firebase Realtime Database and Firebase Authentication |
+| Dashboard | HTML, CSS, JavaScript, Firebase Web SDK, and SVG charts |
 
-Height percentage and volume percentage only match when the container has a constant internal cross-sectional area. Usable capacity and geometry will be checked in Stage 2.
+## Hardware
 
-## Selected and proposed tools
+- ESP32 development board.
+- HC-SR04 ultrasonic sensor.
+- Container with a fixed sensor mount; 2 L usable capacity for this prototype.
+- 2.2 kΩ and 3.3 kΩ resistors for the ECHO voltage divider.
+- Breadboard, jumper wires, and a USB data cable.
 
-- **Firmware:** C++ with Arduino IDE 2 and Espressif's ESP32 core.
-- **Dashboard:** HTML, CSS, and JavaScript, edited in VS Code.
-- **Browser integration:** official Firebase modules loaded from the CDN, with a separate reader account and database rules.
-- **Version control:** Git and GitHub; the student creates commits.
-- **Cloud platform:** Firebase Realtime Database, selected by the student, with Firebase Authentication and HTTPS REST. It stores a JSON tree rather than SQL tables. See the [technical decisions](docs/decisions.md).
+TRIG uses **GPIO18**. ECHO reaches **GPIO19 through the voltage divider**. Review the [wiring guide](docs/wiring.md) before assembling or powering the circuit.
+
+## Getting started
+
+### 1. Prepare the hardware and development environment
+
+Install Arduino IDE and the ESP32 board package. This prototype uses **ESP32 Dev Module** with ESP32 core **4.0.0**. Assemble the circuit and keep the sensor fixed vertically above the water.
+
+See the [environment setup](docs/setup.md), [hardware list](docs/hardware.md), and [calibration guide](docs/calibration.md).
+
+### 2. Configure Firebase
+
+Create a Firebase project with Realtime Database and Email/Password Authentication. Create a dedicated device account and a separate dashboard reader account, then configure their UIDs in [database.rules.json](firebase/database.rules.json) and publish the rules.
+
+Follow the [Firebase setup guide](docs/cloud.md) and [dashboard configuration guide](dashboard/README.md) for the project settings and access rules.
+
+### 3. Configure and upload the firmware
+
+On a fresh checkout, copy `firmware/water_tank_monitor/secrets.example.h` to `secrets.h` in the same directory. Fill in the Wi-Fi credentials, Firebase API key, database URL, and device account credentials.
+
+Open `firmware/water_tank_monitor/water_tank_monitor.ino` in Arduino IDE, select the board and its COM port, and upload. Open Serial Monitor at **115200 baud** to inspect measurements, Wi-Fi status, and upload results.
+
+Actual credentials belong in the ignored `secrets.h` file. Keep them out of the example file and version control.
+
+### 4. Run the dashboard
+
+Complete `dashboard/firebase-config.js` with the Firebase Web app configuration and the device UID. Account passwords are entered through the sign-in form.
+
+From the repository root, start a local HTTP server:
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1 --directory dashboard
+```
+
+Open [http://localhost:8000](http://localhost:8000) and sign in with the **reader account**. Python 3 serves the static files; no frontend build step is required. The Firebase modules load from their CDN, so internet access is needed.
 
 ## Repository structure
 
 ```text
 iot-water-tank-monitor/
-├── README.md
-├── .gitignore
-├── firmware/
-│   ├── README.md
-│   ├── board_check/
-│   │   └── board_check.ino
-│   ├── calibration_reader/
-│   │   └── calibration_reader.ino
-│   └── water_tank_monitor/
-│       ├── water_tank_monitor.ino
-│       ├── tank_processing.h
-│       ├── cloud_upload.h
-│       ├── cloud_protocol.h
-│       └── secrets.example.h
-├── firebase/
-│   └── database.rules.json
-├── dashboard/
-│   ├── README.md
-│   ├── index.html
-│   ├── styles.css
-│   ├── firebase-config.js
-│   ├── app.js
-│   ├── readings.mjs
-│   ├── monitoring.mjs
-│   └── chart.mjs
-├── docs/
-│   ├── setup.md
-│   ├── hardware.md
-│   ├── wiring.md
-│   ├── calibration.md
-│   ├── container-measurements.md
-│   ├── images/container/
-│   ├── architecture.md
-│   ├── cloud.md
-│   ├── wifi.md
-│   ├── decisions.md
-│   └── roadmap.md
-└── tests/
-    ├── README.md
-    ├── tank_processing_test.cpp
-    ├── cloud_protocol_test.cpp
-    ├── dashboard_readings_test.mjs
-    ├── dashboard_monitoring_test.mjs
-    └── results/
+├── firmware/       # ESP32 firmware, calibration reader, and board check
+├── dashboard/      # Web interface, charts, alerts, and display logic
+├── firebase/       # Realtime Database access and validation rules
+├── docs/           # Hardware, wiring, calibration, and architecture
+└── tests/          # C++/JavaScript checks and recorded observations
 ```
 
-Project directories start with documentation; code is added as we study each stage. The board-check sketch only verifies the development setup.
+## Testing
 
-## Getting started
+The repository includes C++ tests for calibration, filtering, and cloud protocol helpers, plus JavaScript tests for reading validation, history selection, chart gaps, and alert conditions.
 
-1. Review the [environment setup](docs/setup.md).
-2. Confirm the board model and gather the [materials](docs/hardware.md).
-3. Study the [conceptual wiring diagram](docs/wiring.md) before connecting components.
-4. Follow the [development roadmap](docs/roadmap.md), checking each result before moving forward.
+Run the dashboard tests with Node.js:
 
-The [architecture](docs/architecture.md) describes the data flow. The [test plan](tests/README.md) explains how to record actual evidence.
+```powershell
+node --test tests/dashboard_readings_test.mjs tests/dashboard_monitoring_test.mjs
+```
 
-## Working approach
+See the [testing guide](tests/README.md) for C++ commands and physical checks. Software tests validate processing logic; measurement accuracy depends on the container calibration, sensor alignment, and water surface.
 
-- Work on one stage at a time; explain before writing code or making significant configuration changes.
-- Keep repository documentation, code comments, and commit messages in English.
-- Use small, descriptive commits, created manually by the student. Provide the exact review, staging, commit, and push commands for the student to run.
-- Document components, calibration, decisions, and results as they become available.
-- Keep Wi-Fi passwords and private keys out of the repository.
-- Always distinguish expected results from verified observations.
+## Documentation
 
-Advanced improvements will be considered after the original scope has been implemented and tested.
+- [System architecture](docs/architecture.md)
+- [Firmware reference](firmware/README.md)
+- [Dashboard setup and behavior](dashboard/README.md)
+- [Wiring and voltage divider](docs/wiring.md)
+- [Container calibration](docs/calibration.md)
+- [Firebase storage and authentication](docs/cloud.md)
+- [Technical decisions](docs/decisions.md)
+
+## Prototype notes
+
+Calibration belongs to the current container and sensor mounting. Recalibrate after changing either. Offline measurements are not buffered as a complete history; the uploader keeps the latest result. Dashboard alerts are evaluated while the page is open, and threshold preferences are saved in that browser.
