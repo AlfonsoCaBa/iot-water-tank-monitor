@@ -101,6 +101,7 @@ See the [testing guide](tests/README.md) for C++ commands and physical checks. S
 
 ## Documentation
 
+- [Project booklet (PDF)](docs/iot-water-tank-monitor-booklet.pdf)
 - [System architecture](docs/architecture.md)
 - [Firmware reference](firmware/README.md)
 - [Dashboard setup and behavior](dashboard/README.md)
